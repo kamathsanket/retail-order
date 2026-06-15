@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Order Management</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <span class="brand-mark">OM</span>
+          <div>
+            <strong>Order Desk</strong>
+            <small>Distributor workspace</small>
+          </div>
+        </div>
+        <nav class="nav" aria-label="Main">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="orders">Orders</button>
+          <button class="nav-item" data-view="collections">Collections</button>
+          <button class="nav-item" data-view="packing">Packing</button>
+          <button class="nav-item" data-view="billing">Billing</button>
+          <button class="nav-item" data-view="master">Master</button>
+        </nav>
+      </aside>
+
+      <main class="content">
+        <header class="topbar">
+          <div>
+            <h1 id="viewTitle">Dashboard</h1>
+            <p id="viewSubtitle">Today's order, collection, and packing position.</p>
+          </div>
+          <div class="top-actions">
+            <button class="ghost" id="resetSample">Reset Sample</button>
+            <button class="primary" data-open-order>New Order</button>
+          </div>
+        </header>
+
+        <section class="view active" id="dashboardView">
+          <div class="metric-grid">
+            <article class="metric">
+              <span>Orders Today</span>
+              <strong id="metricOrders">0</strong>
+            </article>
+            <article class="metric">
+              <span>Order Value</span>
+              <strong id="metricValue">Rs 0</strong>
+            </article>
+            <article class="metric">
+              <span>Outstanding</span>
+              <strong id="metricOutstanding">Rs 0</strong>
+            </article>
+            <article class="metric">
+              <span>Ready to Bill</span>
+              <strong id="metricReady">0</strong>
+            </article>
+          </div>
+
+          <div class="split">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Recent Orders</h2>
+                <button class="text-button" data-open-order>New</button>
+              </div>
+              <div id="recentOrders" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Retailer Outstanding</h2>
+                <button class="text-button" data-jump="collections">Collect</button>
+              </div>
+              <div id="retailerOutstanding" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="ordersView">
+          <div class="work-grid">
+            <section class="panel order-form">
+              <div class="panel-head">
+                <h2>Create Order</h2>
+                <button class="ghost small" id="clearCart">Clear</button>
+              </div>
+              <label>
+                Retailer
+                <select id="orderRetailer"></select>
+              </label>
+              <label>
+                SKU
+                <select id="skuPicker"></select>
+              </label>
+              <div class="line-controls">
+                <label>
+                  Qty
+                  <input id="skuQty" type="number" min="1" value="1" />
+                </label>
+                <button class="primary" id="addSku">Add SKU</button>
+              </div>
+              <div id="cartList" class="cart"></div>
+              <div class="form-total">
+                <span>Total</span>
+                <strong id="cartTotal">Rs 0</strong>
+              </div>
+              <button class="primary wide" id="saveOrder">Save Order</button>
+            </section>
+
+            <section class="panel">
+              <div class="panel-head">
+                <h2>All Orders</h2>
+                <select id="orderStatusFilter">
+                  <option value="all">All</option>
+                  <option value="New">New</option>
+                  <option value="Packed">Packed</option>
+                  <option value="Billed">Billed</option>
+                </select>
+              </div>
+              <div id="ordersList" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="collectionsView">
+          <div class="work-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Record Collection</h2>
+              </div>
+              <label>
+                Retailer
+                <select id="collectionRetailer"></select>
+              </label>
+              <label>
+                Amount
+                <input id="collectionAmount" type="number" min="1" placeholder="0" />
+              </label>
+              <label>
+                Mode
+                <select id="collectionMode">
+                  <option>Cash</option>
+                  <option>UPI</option>
+                  <option>Cheque</option>
+                  <option>Bank</option>
+                </select>
+              </label>
+              <button class="primary wide" id="saveCollection">Save Collection</button>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Collection History</h2>
+              </div>
+              <div id="collectionsList" class="list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="packingView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Godown Packing</h2>
+              <button class="ghost small" id="printPacking">Print</button>
+            </div>
+            <div id="packingList" class="packing-table"></div>
+          </div>
+        </section>
+
+        <section class="view" id="billingView">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Billing Queue</h2>
+              <button class="primary small" id="exportBilling">Export CSV</button>
+            </div>
+            <div id="billingList" class="list"></div>
+          </div>
+        </section>
+
+        <section class="view" id="masterView">
+          <div class="work-grid">
+            <section class="panel">
+              <div class="panel-head">
+                <h2>Retailers</h2>
+              </div>
+              <form id="retailerForm" class="inline-form">
+                <input id="retailerName" placeholder="Retailer name" required />
+                <input id="retailerArea" placeholder="Area" required />
+                <input id="retailerOutstandingInput" type="number" min="0" placeholder="Opening outstanding" />
+                <button class="primary small">Add</button>
+              </form>
+              <div id="retailerList" class="list"></div>
+            </section>
+            <section class="panel">
+              <div class="panel-head">
+                <h2>SKU Master</h2>
+              </div>
+              <form id="skuForm" class="inline-form">
+                <input id="skuName" placeholder="SKU name" required />
+                <input id="skuCompany" placeholder="Company" required />
+                <input id="skuRate" type="number" min="1" placeholder="Rate" required />
+                <input id="skuStock" type="number" min="0" placeholder="Stock" required />
+                <button class="primary small">Add</button>
+              </form>
+              <div id="skuList" class="list"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
